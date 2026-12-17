@@ -431,21 +431,17 @@ function bubble(c,x,acts){
 const user=x=>bubble('u',x);
 const val=b=>Array.isArray(b)?b.map(([k,v])=>`*${k}:* ${v}`).join('\n'):b;
 const kidsOf=id=>S.find(s=>s.id===id).c.map(([h,b])=>({n:h,a:val(b)}));
+// The chat menu is built from T: same topics, same order and same groups as the circles on the home page.
+const leaves=c=>c.map(([h,b])=>({n:h,a:val(b)}));
+const BUSKIDS=[{n:'ההסעות הבאות מהכנף',a:()=>busNow(1)},{n:'ההסעות הבאות אל הכנף',a:()=>busNow(0)},
+  ...BUS.map(b=>({n:b.n,a:()=>DK.map(([k,l])=>`*${l}:* ${b.d[k].split(' ').join(' · ')}`).join('\n')+`\n\n*ההסעה הבאה:* ${nextBus(b,new Date())}`}))];
+const topicNode=x=>{
+  if(x.sos)return{n:x.n,d:x.d,sos:1,kids:[{n:'מענה מיידי',sos:1,a:SOS},...x.g.filter(([h])=>h).map(([h,c])=>({n:h,kids:leaves(c)}))]};
+  const kids=[...(x.bus?BUSKIDS:[]),...x.g.flatMap(([h,c])=>h&&x.g.length>1?[{n:h,kids:leaves(c)}]:leaves(c))];
+  return kids.length===1&&!kids[0].kids?{n:x.n,d:x.d,a:kids[0].a}:{n:x.n,d:x.d,kids};
+};
 const ROOT={n:'התפריט הראשי',kids:[
- {n:'קשה לי / נפגעתי',d:'מענה מיידי וגורמי סיוע',sos:1,a:SOS},
- {n:'שלישות וחופשות',kids:kidsOf('shalishut')},
- {n:'זכויות ת״ש',kids:R.map(r=>({n:r.h,a:r.b}))},
- {n:'חדר אוכל, סופר וכושר',kids:kidsOf('food')},
- {n:'היסעים',d:'ההסעה הבאה, קריית מלאכי, בית שמש, מסמיה',kids:[
-   {n:'ההסעות הבאות מהכנף',a:()=>busNow(1)},
-   {n:'ההסעות הבאות אל הכנף',a:()=>busNow(0)},
-   ...BUS.map(b=>({n:b.n,a:()=>DK.map(([k,l])=>`*${l}:* ${b.d[k].split(' ').join(' · ')}`).join('\n')+`\n\n*ההסעה הבאה:* ${nextBus(b,new Date())}`}))]},
- {n:'לוגיסטיקה ותעודות',d:'אפסנאות, נשקייה, כביסה, תאי תעודות',kids:[...kidsOf('logistics'),{n:'תאי תעודות (חוגר)',kids:kidsOf('idcards')}]},
- {n:'רפואה ובריאות',kids:kidsOf('medical')},
- {n:'תפילות ורבנות',kids:kidsOf('religion')},
- {n:'משמעת ודגשי דיגום',kids:DRESS.map(([n,c])=>({n,kids:c.map(([h,b])=>({n:h,a:val(b)}))}))},
- {n:'חינוך ולימודים',kids:kidsOf('education')},
- {n:'יוהל״ם, מרחב בטוח',kids:kidsOf('yohalam')},
+ ...T.map(topicNode),
  {n:'מה פתוח עכשיו',d:'לפי השעה הנוכחית',a:()=>H.map(h=>`*${h.n}:* ${status(h,new Date()).txt}`).join('\n')},
  {n:'חירום וטלפונים חשובים',d:'מרפאה, חמ״ל, מפי״כ, יוהל״ם',a:'*קידומת לטלפון מטכ״לי:* -------\n'+PH.map(([n,p,s])=>`*${n}:* ${p}${s?' ('+s+')':''}`).join('\n')},
  {n:'הידעת? האיילנדרים',d:'נהלי התנהגות בכנף',a:DEER}]};
@@ -476,10 +472,10 @@ function show(n){
 }
 function greet(){bubble('b','שלום, אני איילנד-Air 👋\n\nבוט שמרכז את המידע השימושי של שדות האלה. בחרו מהתפריט כדי לקבל מענה מיידי, או פשוט כתבו שאלה בשפה חופשית.');mainMenu()}
 greet();
-const ICONS={'קשה לי / נפגעתי':'heart-handshake','שלישות וחופשות':'calendar-event','זכויות ת״ש':'coin','חדר אוכל, סופר וכושר':'tools-kitchen-2','היסעים':'bus','לוגיסטיקה ותעודות':'id','רפואה ובריאות':'first-aid-kit','תפילות ורבנות':'book','משמעת והופעה':'shirt','חינוך ולימודים':'school','יוהל״ם, מרחב בטוח':'shield-heart','מה פתוח עכשיו':'clock','חירום וטלפונים חשובים':'phone','הידעת? האיילנדרים':'paw'};
+const ICONS={'חיילי חובה':'users','אנשי קבע':'briefcase','היסעים':'bus','מרפאה':'stethoscope','לוגיסטיקה':'package','תזונה':'tools-kitchen-2','שק״ם':'shopping-cart','חינוך':'school','משמעת':'shirt','רבנות':'star','חדר כושר':'barbell','קשה לי':'heart-handshake','מה פתוח עכשיו':'clock','חירום וטלפונים חשובים':'phone','הידעת? האיילנדרים':'paw'};
 ROOT.kids.forEach(k=>k.ic=ICONS[k.n]);
 const find=(n,name)=>{for(const k of n.kids||[]){if(k.n===name)return k;const r=find(k,name);if(r)return r}};
-const QK=[['bus','ההסעה הבאה','ההסעות הבאות מהכנף'],['clock','מה פתוח עכשיו','מה פתוח עכשיו'],['beach','חופשות','חופשות'],['phone','טלפונים','חירום וטלפונים חשובים'],['heart-handshake','קשה לי','קשה לי / נפגעתי']];
+const QK=[['bus','ההסעה הבאה','ההסעות הבאות מהכנף'],['clock','מה פתוח עכשיו','מה פתוח עכשיו'],['beach','חופשות','חופשות'],['phone','טלפונים','חירום וטלפונים חשובים'],['heart-handshake','קשה לי','מענה מיידי']];
 const qd=document.getElementById('quick');
 QK.forEach(([ic,l,name])=>{const node=find(ROOT,name);if(!node)return;const b=document.createElement('button');b.type='button';b.className='qk'+(node.sos?' sos':'');b.innerHTML=`<i class="ti ti-${ic}" aria-hidden="true"></i>${esc(l)}`;b.onclick=()=>{closeSheet();user(l);go(node)};qd.appendChild(b)});
 const noic=()=>document.body.classList.add('noic');
@@ -499,7 +495,7 @@ function local(qs){
   let top=0,best=[];for(const L of LEAVES){const hh=nz(L.n+' '+(KW[L.n]||'')),txt=hh+' '+nz(L.up.n)+' '+(typeof L.a==='string'?nz(L.a):'');
     if(!w.some(x=>has(hh,x))||w.filter(x=>has(txt,x)).length*2<w.length)continue;
     const n=w.reduce((a,x)=>a+(has(hh,x)?3:has(txt,x)?1:0),0);if(n>top){top=n;best=[L]}else if(n===top)best.push(L)}
-  return best;
+  return best.filter((L,i)=>best.findIndex(o=>o.n===L.n)===i); // same item listed under two topics counts once
 }
 // Light, funny replies when the chat has no sure answer. It never guesses.
 const DUNNO=['וואלה, אני לא בטוח 🤔 נסו לדייק את השאלה.','האיילנד מגרד בקרניים... את זה אני לא יודע. אפשר לנסח אחרת?','אוי, את זה עוד לא לימדו אותי בטירונות 😅 נסו לשאול אחרת.','שאלה טובה! רק שאין לי עליה תשובה 🙈 נסו לדייק אותה קצת.'];
@@ -510,7 +506,7 @@ function ask(){
   const qs=t.value.trim();if(!qs)return;
   t.value='';user(qs);closeSheet();
   setTimeout(()=>{
-    if(URG.test(qs)){go(ROOT.kids[0]);return}
+    if(URG.test(qs)){go(find(ROOT,'מענה מיידי'));return}
     const B=local(qs);
     if(B.length===1)go(B[0]);
     else if(B.length>1)typing(()=>bubble('b',pickOne(MAYBE),B.slice(0,5).map(L=>[IB,L.n,()=>{user(L.n);go(L)}])));
