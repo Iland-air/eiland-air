@@ -462,7 +462,7 @@ function openSheet(n){
 document.getElementById('shX').onclick=closeSheet;document.getElementById('shade').onclick=closeSheet;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function typing(fn){const d=document.createElement('div');d.className='msg b typing';d.setAttribute('aria-label','מקליד');d.innerHTML='<i></i><i></i><i></i>';log.appendChild(d);log.scrollTop=log.scrollHeight;setTimeout(()=>{d.remove();fn()},RM?150:650)}
-const toMain=[IB,'חזרה לתפריט הראשי',()=>{user('חזרה לתפריט הראשי');typing(mainMenu)}];
+const toMain=[IB,'חזרה לתפריט הראשי',()=>openSheet(ROOT)];
 function mainMenu(){bubble('b','*תפריט ראשי*',[[IM,'פתחו תפריט',()=>openSheet(ROOT)]])}
 const go=n=>typing(()=>show(n));
 function show(n){
