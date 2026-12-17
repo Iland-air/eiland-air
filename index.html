@@ -80,6 +80,7 @@ footer.band{padding-bottom:132px}
 .hero h1{font-size:clamp(58px,10.5vw,124px);line-height:.95;color:light-dark(#3b1a06,#ffe6c4);white-space:nowrap;letter-spacing:-.02em}
 .hero p{margin:14px 0 0;font-size:clamp(18px,2.2vw,23px);font-weight:600;line-height:1.35;color:light-dark(#3b1a06,#ffe6c4)}
 .tt{padding-bottom:13%}
+.ga{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font:700 17px var(--f);color:#fff;background:#3b1a06;border:0;border-radius:999px;min-height:48px;padding:0 22px;cursor:pointer;box-shadow:0 4px 12px rgb(59 26 6/.25)}.ga:hover{background:#5e2503}.ga svg{width:22px;height:22px;flex:none}.gatip{font-size:16px!important;font-weight:600;max-width:380px;margin:12px 0 0!important}@media(max-width:600px){.gatip{margin-inline:auto!important}}
 @media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:22px;padding-bottom:14px;text-align:center}.tt{order:-1;padding:0}.hero h1{font-size:clamp(54px,18.500vw,84px)}.eland{width:min(74%,290px)}.pic::before{width:min(64%,250px)}.hero p{margin-top:8px}.hills{height:30%}}
 </style>
 <header class="hero" id="top"><svg class="hills" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C180 10 360 20 560 62S880 90 1000 40V200H0z" style="fill:light-dark(#ea7f22,#6b3210)"/><path d="M0 130C240 80 460 100 680 122S920 130 1000 112V200H0z" style="fill:light-dark(#d4640f,#85400f)"/></svg>
@@ -103,7 +104,7 @@ footer.band{padding-bottom:132px}
 <path d="M48 111c10 5 22 3 31-5" fill="none" stroke="#3b1a06" stroke-width="3.6" stroke-linecap="round"/>
 <path d="M92 88c10-4 18-14 22-26" fill="none" stroke="#fbe9cf" stroke-width="5" stroke-linecap="round"/>
 <ellipse cx="97" cy="68" rx="7.5" ry="8.5" fill="#2a1204"/><circle cx="94.500" cy="64.500" r="2.600" fill="#fff"/>
-</svg></div><div class="tt"><h1>איילנד-Air</h1><p>כל שירותי המנהלה של שדות האלה,<br>לחובה ולקבע, במקום אחד</p></div></div></header>
+</svg></div><div class="tt"><h1>איילנד-Air</h1><p>כל שירותי המנהלה של שדות האלה,<br>לחובה ולקבע, במקום אחד</p><div class="getapp" id="getapp" hidden><button type="button" class="ga" id="gaB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h-6a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M11 4h2"/><path d="M12 17v.01"/><path d="M19 16v6"/><path d="M22 19l-3 3l-3-3"/></svg>הורידו את האפליקציה למסך הבית</button><p class="gatip" id="gaT" hidden></p></div></div></div></header>
 
 <style>
 .areas{max-width:900px;margin:clamp(20px,3vw,32px) auto 0}
@@ -522,18 +523,20 @@ const MAYBE=['וואלה, יש לי כמה כיוונים 🤔 למה התכוו
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 // Install as an app: Android/Chrome shows its own install prompt; iPhone gets the steps. Hidden when already installed.
 (function(){
-  const box=document.getElementById("inst"),btn=document.getElementById("instB"),tip=document.getElementById("instT");
+  // Two buttons: under the title (#getapp) and in the footer (#inst). Each shows its own tip.
+  const boxes=["getapp","inst"].map(i=>document.getElementById(i));
+  const pairs=[["gaB","gaT"],["instB","instT"]].map(([b,t])=>[document.getElementById(b),document.getElementById(t)]);
   const installed=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
   if(installed||!/^https?:$/.test(location.protocol))return;
-  let ev=null;box.hidden=false;
+  let ev=null;boxes.forEach(b=>b.hidden=false);
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e});
-  addEventListener("appinstalled",()=>{box.hidden=true});
-  btn.onclick=()=>{
+  addEventListener("appinstalled",()=>{boxes.forEach(b=>b.hidden=true);pairs.forEach(([,t])=>t.hidden=true)});
+  pairs.forEach(([btn,tip])=>btn.onclick=()=>{
     if(ev){ev.prompt();ev.userChoice.finally(()=>{ev=null});return}
     const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
     tip.textContent=ios?"באייפון: פותחים את האתר בספארי, לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה) ובוחרים \"הוספה למסך הבית\".":"באנדרואיד: פותחים את האתר בכרום, לוחצים על שלוש הנקודות למעלה ובוחרים \"התקנת אפליקציה\" או \"הוספה למסך הבית\".";
-    tip.hidden=false};
+    tip.hidden=false});
 })();
 const URG=/פגיע|הטרד|התאבד|מצוקה נפשית|אלימות|לפגוע בעצמי|רע לי/;
 function ask(){
