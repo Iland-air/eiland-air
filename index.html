@@ -476,7 +476,7 @@ greet();
 const ICONS={'חיילי חובה':'users','אנשי קבע':'briefcase','היסעים':'bus','מרפאה':'stethoscope','לוגיסטיקה':'package','תזונה':'tools-kitchen-2','שק״ם':'shopping-cart','חינוך':'school','משמעת':'shirt','רבנות':'star','חדר כושר':'barbell','קשה לי':'heart-handshake','מה פתוח עכשיו':'clock','חירום וטלפונים חשובים':'phone','הידעת? האיילנדרים':'paw'};
 ROOT.kids.forEach(k=>k.ic=ICONS[k.n]);
 const find=(n,name)=>{for(const k of n.kids||[]){if(k.n===name)return k;const r=find(k,name);if(r)return r}};
-const QK=[['bus','ההסעה הבאה','ההסעות הבאות מהכנף'],['clock','מה פתוח עכשיו','מה פתוח עכשיו'],['beach','חופשות','חופשות'],['phone','טלפונים','חירום וטלפונים חשובים'],['heart-handshake','קשה לי','מענה מיידי']];
+const QK=[['bus','ההסעה הבאה','ההסעות הבאות מהכנף'],['clock','מה פתוח עכשיו','מה פתוח עכשיו'],['beach','חופשות','חופשות'],['arrows-exchange','שינוי שיבוץ','שינוי שיבוץ: טופס 55'],['phone','טלפונים','חירום וטלפונים חשובים'],['heart-handshake','קשה לי','מענה מיידי']];
 const qd=document.getElementById('quick');
 QK.forEach(([ic,l,name])=>{const node=find(ROOT,name);if(!node)return;const b=document.createElement('button');b.type='button';b.className='qk'+(node.sos?' sos':'');b.innerHTML=`<i class="ti ti-${ic}" aria-hidden="true"></i>${esc(l)}`;b.onclick=()=>{closeSheet();user(l);go(node)};qd.appendChild(b)});
 const noic=()=>document.body.classList.add('noic');
