@@ -439,7 +439,7 @@ const BUSKIDS=[{n:'ההסעות הבאות מהכנף',a:()=>busNow(1)},{n:'הה
 const topicNode=x=>{
   if(x.sos)return{n:x.n,d:x.d,sos:1,kids:[{n:'מענה מיידי',sos:1,a:SOS},...x.g.filter(([h])=>h).map(([h,c])=>({n:h,kids:leaves(c)}))]};
   const kids=[...(x.bus?BUSKIDS:[]),...x.g.flatMap(([h,c])=>h&&x.g.length>1?[c.length>1?{n:h,kids:leaves(c)}:{n:h,a:val(c[0][1])}]:leaves(c))];
-  return kids.length===1&&!kids[0].kids?{n:x.n,d:x.d,a:kids[0].a}:{n:x.n,d:x.d,kids};
+  return kids.length===1&&!kids[0].kids?{n:x.n,d:x.d,a:kids[0].a,k:kids[0].n}:{n:x.n,d:x.d,kids};
 };
 const ROOT={n:'התפריט הראשי',kids:[
  ...T.map(topicNode),
@@ -490,15 +490,22 @@ const FAQ=[
  {n:'האם יש בריכה בכנף?',k:'בריכה בריכות שחייה לשחות',a:'לא, אין בריכה בכנף.'}];
 FAQ.forEach(f=>{f.up=ROOT;KW[f.n]=f.k;LEAVES.push(f)});
 const STOP=new Set(['מה','מתי','איך','איפה','למי','של','את','אני','לי','יש','אם','זה','כמה','האם','מותר','אפשר','צריך','רוצה','מגיע','מגיעים','עם','על','פתוח','פתוחה','פתוחים','סגור','שעות','זה']);
-function local(qs){
-  const w=qs.replace(/[?.,!״׳"']/g,' ').split(/\s+/).filter(x=>x.length>1&&!STOP.has(x)).map(x=>x.length>3?x.replace(/^(וה|ה|ו|ב|ל|מ|ש)/,''):x);
-  const nz=s=>s.replace(/[״׳"'*]/g,'');
+// Spelling forgiveness: used only when the exact search found nothing.
+// Ignores י/ו inside words (איילנדר = אילנדר = איילנדר), final letters (ם=מ), and one wrong, missing or extra letter in words of 4+ letters.
+const SP=s=>s.replace(/[םןץףך]/g,c=>'מנצפכ'['םןץףך'.indexOf(c)]).replace(/([א-ת])[יו]+/g,'$1');
+const lev1=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1};
+function search(qs){const B=local(qs);return B.length?B:local(qs,1)}
+function local(qs,fz){
+  const w=qs.replace(/[?.,!״׳"']/g,' ').split(/\s+/).filter(x=>x.length>1&&!STOP.has(x)).map(x=>x.length>3?x.replace(/^(וה|ה|ו|ב|ל|מ|ש)/,''):x).map(x=>fz?SP(x):x).filter(x=>x.length>1);
+  const nz=s=>{s=s.replace(/[״׳"'*]/g,'');return fz?SP(s):s};
+  const words=s=>s.split(/[^֐-׿a-zA-Z0-9]+/);
+  const near=(s,x)=>x.length>3&&words(s).some(v=>lev1(v,x)||(/^[הובלמשכ]/.test(v)&&lev1(v.slice(1),x))||(/^(וה|שה|בה|לה|מה|כש|וב|ול)/.test(v)&&lev1(v.slice(2),x)));
   // No guessing: a topic counts only if a question word is in its title or keywords AND at least half the question words appear in it.
   // Returns every topic tied for the best score (empty = "I don't know"; more than one = ask which).
   // Short words (2 letters, like "לק") must match a whole word, so "לק" does not match "לקנות".
-  const has=(s,x)=>x.length>2?s.includes(x):s.split(/[^֐-׿a-zA-Z0-9]+/).includes(x);
-  let top=0,best=[];for(const L of LEAVES){const hh=nz(L.n+' '+(KW[L.n]||'')),txt=hh+' '+nz(L.up.n)+' '+(typeof L.a==='string'?nz(L.a):'');
-    if(!w.some(x=>has(hh,x))||w.filter(x=>has(txt,x)).length*2<w.length)continue;
+  const has=(s,x)=>(x.length>2?s.includes(x):words(s).includes(x))||(fz&&near(s,x));
+  let top=0,best=[];for(const L of LEAVES){const hh=nz(L.n+' '+(KW[L.n]||'')+(L.k?' '+L.k+' '+(KW[L.k]||''):'')),txt=hh+' '+nz(L.up.n)+' '+(typeof L.a==='string'?nz(L.a):'');
+    if(!w.some(x=>has(hh,x))||w.filter(x=>has(txt,x)).length*(fz?1:2)<w.length)continue; // with typos, every word must match
     const n=w.reduce((a,x)=>a+(has(hh,x)?3:has(txt,x)?1:0),0);if(n>top){top=n;best=[L]}else if(n===top)best.push(L)}
   return best.filter((L,i)=>best.findIndex(o=>o.n===L.n)===i); // same item listed under two topics counts once
 }
@@ -512,7 +519,7 @@ function ask(){
   t.value='';user(qs);closeSheet();
   setTimeout(()=>{
     if(URG.test(qs)){go(find(ROOT,'מענה מיידי'));return}
-    const B=local(qs);
+    const B=search(qs);
     if(B.length===1)go(B[0]);
     else if(B.length>1)typing(()=>bubble('b',pickOne(MAYBE),B.slice(0,5).map(L=>[IB,L.n,()=>{user(L.n);go(L)}])));
     else typing(()=>bubble('b',pickOne(DUNNO)+'\nאו לפנות למפקדים ולשלישות היחידות.',[[IM,'פתחו תפריט',()=>openSheet(ROOT)]]));
