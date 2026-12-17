@@ -466,7 +466,7 @@ const toMain=[IB,'חזרה לתפריט הראשי',()=>openSheet(ROOT)];
 function mainMenu(){bubble('b','*תפריט ראשי*',[[IM,'פתחו תפריט',()=>openSheet(ROOT)]])}
 const go=n=>typing(()=>show(n));
 function show(n){
-  if(n.kids){bubble('b',`*${n.n}*\nבחרו נושא מהתפריט:`,[[IM,'פתחו תפריט',()=>openSheet(n)],toMain]);return}
+  if(n.kids){bubble('b',`*${n.n}*\nבחרו נושא מהתפריט:`,[[IM,'פתחו תפריט',()=>openSheet(n)],toMain]);openSheet(n);return} // not a final answer: open its menu right away
   const a=typeof n.a==='function'?n.a():n.a,acts=[];
   if(n.up&&n.up!==ROOT)acts.push([IM,`עוד ב${n.up.n}`,()=>openSheet(n.up)]);
   acts.push(toMain);bubble('b',`*${n.n}*\n${a}`,acts);
